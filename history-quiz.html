@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>일제 강점기 연표 퀴즈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E6ECE8; --paper:#F7F9F7; --ink:#1C2B3A; --muted:#5B6B78; --line:#C9D3CE;
+  --red:#A8342A; --blue:#2B4C7E; --ok:#2E7457; --okbg:#DDEFE5; --nobg:#F6DEDA;
+  --serif:"Gowun Batang","Nanum Myeongjo","Batang",serif;
+  --sans:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#141C24; --paper:#1D2833; --ink:#E4EAE7; --muted:#97A6B2; --line:#2F3D4A;
+    --red:#E0786C; --blue:#86A8DA; --ok:#6FCB9E; --okbg:#1E3A2E; --nobg:#44241F;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141C24; --paper:#1D2833; --ink:#E4EAE7; --muted:#97A6B2; --line:#2F3D4A;
+  --red:#E0786C; --blue:#86A8DA; --ok:#6FCB9E; --okbg:#1E3A2E; --nobg:#44241F;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:20px 18px 40px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:18px}
+header h1{font-family:var(--serif);font-size:1.35rem;margin:0;letter-spacing:-.01em}
+.tabs{display:flex;gap:4px}
+.tabs button{background:none;border:0;color:var(--muted);font:inherit;font-size:.9rem;padding:6px 8px;border-radius:6px;cursor:pointer}
+.tabs button[aria-pressed="true"]{color:var(--ink);font-weight:700;background:var(--paper)}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px 20px}
+.hero-years{font-family:var(--serif);font-size:3.2rem;line-height:1;font-weight:700;margin:6px 0 4px;color:var(--red)}
+.hero-years span{color:var(--ink);font-weight:400}
+.lead{color:var(--muted);margin:0 0 22px}
+.field{margin-bottom:18px}
+.field > p{margin:0 0 8px;font-weight:700;font-size:.95rem}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-width:72px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:.9rem;padding:9px 10px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.primary{width:100%;border:0;background:var(--red);color:#fff;font:inherit;font-weight:700;font-size:1rem;padding:14px;border-radius:10px;cursor:pointer;margin-top:6px}
+.primary:disabled{opacity:.4;cursor:default}
+.ghost{width:100%;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:.95rem;padding:12px;border-radius:10px;cursor:pointer;margin-top:8px}
+
+.progress{display:flex;gap:3px;margin-bottom:14px}
+.progress i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.progress i.ok{background:var(--ok)} .progress i.no{background:var(--red)} .progress i.now{background:var(--ink)}
+.qmeta{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:6px}
+.qyear{font-family:var(--serif);font-size:2.6rem;font-weight:700;line-height:1.1;color:var(--red);margin:4px 0 2px}
+.qtext{font-family:var(--serif);font-size:1.2rem;line-height:1.55;margin:0 0 18px}
+.qevent{font-family:var(--serif);font-size:1.45rem;font-weight:700;line-height:1.4;color:var(--blue);margin:4px 0 6px}
+.choices{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.choices button{width:100%;text-align:left;display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:1rem;padding:12px 14px;border-radius:10px;cursor:pointer}
+.choices button:disabled{cursor:default}
+.choices .n{font-family:var(--serif);font-weight:700;color:var(--muted);min-width:1.2em}
+.choices .t{flex:1}
+.choices .y{font-size:.82rem;color:var(--muted);white-space:nowrap;align-self:center}
+.choices button.ok{background:var(--okbg);border-color:var(--ok)}
+.choices button.ok .n{color:var(--ok)}
+.choices button.no{background:var(--nobg);border-color:var(--red)}
+.choices button.no .n{color:var(--red)}
+.feedback{margin:14px 0 0;font-weight:700}
+.feedback.ok{color:var(--ok)} .feedback.no{color:var(--red)}
+.feedback small{display:block;font-weight:400;color:var(--muted);margin-top:2px}
+
+.score{font-family:var(--serif);font-size:3.4rem;font-weight:700;line-height:1;margin:4px 0}
+.score span{font-size:1.4rem;color:var(--muted);font-weight:400}
+.review{margin-top:22px}
+.review h3{font-size:1rem;margin:0 0 10px}
+.review ol{margin:0;padding-left:1.2em}
+.review li{margin-bottom:12px}
+.review .q{color:var(--muted);font-size:.9rem}
+.review .a{font-weight:700}
+.review .mine{color:var(--red);font-size:.9rem}
+
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:4.2rem 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.tl li:first-child{border-top:0}
+.tl .yr{font-family:var(--serif);font-weight:700;font-size:1.15rem;color:var(--red)}
+.tl .ev{margin:0;padding:0;list-style:none}
+.tl .ev li{display:block;border:0;padding:0 0 2px}
+.note{font-size:.85rem;color:var(--muted);margin-top:14px}
+@media (prefers-reduced-motion:no-preference){
+  .choices button{transition:background .15s,border-color .15s}
+}
+
+.choices button.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.choices .pos{font-family:var(--serif);font-weight:700;color:var(--blue);white-space:nowrap;align-self:center}
+.seqline{margin:14px 0 0;font-size:.95rem;color:var(--muted);min-height:1.6em}
+.seqline b{color:var(--ink)}
+.row{display:flex;gap:8px;margin-top:12px}
+.row > button{margin-top:0}
+.row .ghost{flex:0 0 38%}
+.ptl{list-style:none;margin:0 0 0 7px;padding:0 0 0 16px;border-left:2px solid var(--line)}
+.ptl .anc{position:relative;padding:6px 0;font-family:var(--serif);font-weight:700;line-height:1.45}
+.ptl .anc::before{content:"";position:absolute;left:-23px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--ink);border:2px solid var(--paper)}
+.ptl .anc .yy{color:var(--red);margin-right:6px}
+.ptl .slot button{width:100%;text-align:left;display:flex;gap:10px;align-items:center;border:1px dashed var(--muted);background:transparent;color:var(--ink);font:inherit;padding:9px 12px;border-radius:8px;cursor:pointer;margin:2px 0}
+.ptl .slot button:disabled{cursor:default}
+.ptl .slot .n{font-family:var(--serif);font-weight:700;font-size:1.1rem;color:var(--blue)}
+.ptl .slot .fill{font-size:.9rem;color:var(--ok);font-weight:700}
+.ptl .slot button.ok{background:var(--okbg);border:1px solid var(--ok)}
+.ptl .slot button.no{background:var(--nobg);border:1px solid var(--red)}
+.ptl .slot button.no .n{color:var(--red)}
+.qsub{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>연표 퀴즈</h1>
+    <nav class="tabs">
+      <button id="tabQuiz" aria-pressed="true">퀴즈</button>
+      <button id="tabTl" aria-pressed="false">연표 보기</button>
+    </nav>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script>
+const UNITS = {
+  ilje:{
+    name:"일제 강점기", range:[1910,1945],
+    lead:"국권 피탈부터 광복까지, 연도와 사건을 맞혀 보세요. 문제는 풀 때마다 새로 섞입니다.",
+    note:"정리해 주신 연표를 바탕으로 했고, 이봉창 의거는 1932년 1월로 옮겼습니다.",
+    raw:{
+  1910:["국권 피탈","토지 조사 사업 시작"],
+  1911:["신흥 강습소 설치"],
+  1912:["독립 의군부 조직"],
+  1914:["제1차 세계 대전 발발"],
+  1915:["대한 광복회 조직"],
+  1917:["러시아 혁명"],
+  1918:["제1차 세계 대전 종결","토지 조사 사업 종료"],
+  1919:["파리 강화 회의","2·8 독립 선언","3·1 운동","대한민국 임시 정부 수립"],
+  1920:["봉오동 전투","산미 증식 계획 시작","간도 참변","청산리 대첩","평양 조선 물산 장려 운동 (조만식)"],
+  1921:["워싱턴 회의","자유시 참변"],
+  1922:["제2차 독립 선언 계획"],
+  1923:["관세 폐지","국민 대표 회의","조선 민립 대학 기성회 조직","형평 운동","암태도 소작 쟁의"],
+  1924:["조선 청년 총동맹 결성"],
+  1925:["미쓰야 협정","박은식 임시 정부 대통령 취임","치안 유지법 제정"],
+  1926:["6·10 만세 운동"],
+  1927:["신간회 창립","조선 농민 총동맹·조선 노동 총동맹 결성","조선 소년 연합회 결성"],
+  1929:["세계 대공황","광주 학생 항일 운동","조선일보 문자 보급 운동","원산 총파업"],
+  1931:["만주 사변","동아일보 브나로드 운동","한중 연합 작전 전개","신간회 해소론 제기","한인 애국단 조직","조선어 연구회가 조선어 학회로 개편"],
+  1932:["영릉가 전투","이봉창 의거"],
+  1933:["대전자령 전투"],
+  1934:["산미 증식 계획 중단","진단 학보 발행"],
+  1937:["중일 전쟁 발발","조선 민족 전선 연맹 결성","한국 광복 운동 단체 연합회 결성"],
+  1938:["국가 총동원법 제정","조선 의용대 창설"],
+  1939:["제2차 세계 대전 발발"],
+  1940:["한국 독립당 결성","한국광복군 창설"],
+  1941:["아시아·태평양 전쟁 발발","대한민국 건국 강령 발표"],
+  1942:["조선어 학회 사건","조선 독립 동맹 강령 발표"],
+  1943:["카이로 선언"],
+  1944:["조선 건국 동맹 강령 발표"],
+  1945:["얄타 회담","포츠담 선언","8·15 광복"]
+},
+    anchors:[
+  {y:1910,t:"국권 피탈"},{y:1910,t:"무단 통치 실시"},
+  {y:1914,t:"제1차 세계 대전 발발"},{y:1917,t:"러시아 혁명"},
+  {y:1919,t:"3·1 운동"},{y:1919,t:"문화 통치 실시"},{y:1919,t:"대한민국 임시 정부 수립"},
+  {y:1921,t:"자유시 참변"},{y:1923,t:"국민 대표 회의"},{y:1925,t:"치안 유지법 제정"},
+  {y:1926,t:"6·10 만세 운동"},{y:1927,t:"신간회 창립"},{y:1929,t:"광주 학생 항일 운동"},
+  {y:1931,t:"만주 사변"},{y:1937,t:"중일 전쟁 발발"},{y:1938,t:"국가 총동원법 제정"},
+  {y:1940,t:"한국광복군 창설"},{y:1941,t:"아시아·태평양 전쟁 발발"},
+  {y:1943,t:"카이로 선언"},{y:1945,t:"8·15 광복"}
+]
+  },
+  hyeon:{
+    name:"광복 이후", range:[1945,1987],
+    lead:"광복부터 6월 민주 항쟁까지, 연도와 사건을 맞혀 보세요. 문제는 풀 때마다 새로 섞입니다.",
+    note:"정리해 주신 연표를 바탕으로 했고, 제1차 석유 파동은 1973년, 박종철 고문 사건과 4·13 호헌 조치는 1987년으로 바로잡았습니다.",
+    raw:{
+      1945:["8·15 광복","건국 준비 위원회 강령 발표","모스크바 3국 외상 회의"],
+      1946:["제1차 미소 공동 위원회","북조선 임시 인민 위원회 수립","정읍 발언","좌우 합작 운동 7원칙 발표"],
+      1947:["트루먼 독트린 발표","제2차 미소 공동 위원회","좌우 합작 위원회 해산"],
+      1948:["제주도 좌익 세력 무장 투쟁","남북 연석 회의","남북 협상","5·10 총선거","제헌 국회 구성","헌법 제정·공포","대한민국 정부 수립","반민법 제정","여수 군부대 무장 봉기"],
+      1949:["중화 인민 공화국 수립","귀속 재산 처리법 제정"],
+      1950:["애치슨 선언","6·25 전쟁 발발"],
+      1951:["정전 회담 시작"],
+      1952:["발췌 개헌"],
+      1953:["정전 협정 체결","한미 상호 방위 조약 체결"],
+      1954:["사사오입 개헌"],
+      1958:["진보당 사건"],
+      1959:["경향신문 폐간"],
+      1960:["3·15 부정 선거","4·19 혁명","장면 내각 출범"],
+      1961:["5·16 군사 정변"],
+      1962:["제1차 경제 개발 5개년 계획 시작"],
+      1964:["베트남 파병","6·3 시위"],
+      1965:["한일 협정 체결"],
+      1966:["브라운 각서"],
+      1969:["3선 개헌","닉슨 독트린","중학교 무시험제"],
+      1970:["새마을 운동","경부 고속 국도 완공","전태일 분신"],
+      1973:["제1차 석유 파동","김대중 납치 사건","고교 평준화"],
+      1974:["제2차 인혁당 사건"],
+      1976:["3·1 민주 구국 선언"],
+      1977:["수출 100억 달러 달성"],
+      1978:["제2차 석유 파동"],
+      1979:["미·중 수교","YH 무역 사건","부마 민주 항쟁","10·26 사태","12·12 사태"],
+      1980:["환경권 명시","5·18 민주화 운동"],
+      1981:["과외 금지","본고사 금지","대학 졸업 정원제"],
+      1987:["박종철 고문 사건","4·13 호헌 조치","6월 민주 항쟁","6·29 선언"]
+    },
+    anchors:[
+      {y:1945,t:"8·15 광복"},{y:1948,t:"대한민국 정부 수립"},{y:1950,t:"6·25 전쟁 발발"},
+      {y:1953,t:"정전 협정 체결"},{y:1960,t:"4·19 혁명"},{y:1961,t:"5·16 군사 정변"},
+      {y:1965,t:"한일 협정 체결"},{y:1969,t:"3선 개헌"},{y:1973,t:"제1차 석유 파동"},
+      {y:1979,t:"10·26 사태"},{y:1980,t:"5·18 민주화 운동"},{y:1987,t:"6월 민주 항쟁"}
+    ]
+  }
+};
+let RAW, EVENTS, YEARS, ANCHORS;
+function setUnit(id){
+  const u = UNITS[id]; RAW = u.raw; ANCHORS = u.anchors; EVENTS = [];
+  for (const y in RAW) RAW[y].forEach(t => EVENTS.push({y:+y, t}));
+  YEARS = Object.keys(RAW).map(Number).sort((a,b)=>a-b);
+}
+setUnit("ilje");
+const NUM = ["①","②","③","④","⑤"];
+const LET = ["(가)","(나)","(다)","(라)","(마)"];
+const SLOT = ["ㄱ","ㄴ","ㄷ","ㄹ","ㅁ"];
+
+const rand = n => Math.floor(Math.random()*n);
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; };
+const pick = a => a[rand(a.length)];
+function nearby(pool, y, n, span){
+  const close = shuffle(pool.filter(e => Math.abs(e.y - y) <= span));
+  const far = shuffle(pool.filter(e => Math.abs(e.y - y) > span));
+  const out = []; const seenY = new Set();
+  for (const e of [...close, ...far]) { if (out.length>=n) break; if (!seenY.has(e.y)) { out.push(e); seenY.add(e.y); } }
+  return out;
+}
+
+function makeYearToEvent(used){
+  const pool = EVENTS.filter(e => !used.has(e.t));
+  const ans = pick(pool.length ? pool : EVENTS);
+  const others = nearby(EVENTS.filter(e => e.y !== ans.y), ans.y, 4, 6);
+  const choices = shuffle([ans, ...others]);
+  return { kind:"ye", keys:[ans.t], year:ans.y, prompt:"에 일어난 사건으로 옳은 것은?",
+    choices: choices.map(c => ({label:c.t, y:c.y})), correct: choices.indexOf(ans),
+    answerText:`${ans.y}년 · ${ans.t}` };
+}
+function makeEventToYear(used){
+  const pool = EVENTS.filter(e => !used.has(e.t));
+  const ans = pick(pool.length ? pool : EVENTS);
+  const cand = shuffle(YEARS.filter(y => y !== ans.y).sort((a,b)=>Math.abs(a-ans.y)-Math.abs(b-ans.y)).slice(0,7)).slice(0,4);
+  const ys = [ans.y, ...cand].sort((a,b)=>a-b);
+  return { kind:"ey", keys:[ans.t], event:ans.t, prompt:"이(가) 일어난 연도는?",
+    choices: ys.map(y => ({label:`${y}년`, y:null})), correct: ys.indexOf(ans.y),
+    answerText:`${ans.t} · ${ans.y}년` };
+}
+function makeNot(used){
+  const rich = YEARS.filter(y => RAW[y].length >= 4);
+  const y = pick(rich);
+  const four = shuffle(RAW[y]).slice(0,4).map(t => ({t, y}));
+  let pool = EVENTS.filter(e => e.y !== y && !used.has(e.t));
+  if (!pool.length) pool = EVENTS.filter(e => e.y !== y);
+  const out = nearby(pool, y, 1, 3)[0];
+  const choices = shuffle([...four, out]);
+  return { kind:"not", keys:[out.t], year:y, prompt:"에 일어난 사건이 아닌 것은?",
+    choices: choices.map(c => ({label:c.t, y:c.y})), correct: choices.indexOf(out),
+    answerText:`${out.t}은(는) ${out.y}년` };
+}
+function makeOrder(used){
+  let evs = null;
+  for (const span of [14,20,30,45]){
+    for (let tries=0; tries<80 && !evs; tries++){
+      const s0 = pick(YEARS);
+      const byY = {};
+      EVENTS.filter(e => e.y>=s0 && e.y<=s0+span && !used.has(e.t)).forEach(e => (byY[e.y] ||= []).push(e));
+      const ys = shuffle(Object.keys(byY)).slice(0,5);
+      if (ys.length===5) evs = ys.map(y => pick(byY[y]));
+    }
+    if (evs) break;
+  }
+  if (!evs) evs = shuffle(YEARS).slice(0,5).map(y => ({y, t:pick(RAW[y])}));
+  const items = shuffle(evs);
+  const order = items.map((_,i)=>i).sort((a,b)=>items[a].y-items[b].y);
+  return { kind:"ord", keys:items.map(e=>e.t), items, order,
+    answerText: order.map(i => `${LET[i]} ${items[i].t}(${items[i].y})`).join(" → ") };
+}
+function makePeriod(used){
+  const byY = {}; ANCHORS.forEach(a => (byY[a.y] ||= []).push(a));
+  const allY = Object.keys(byY).map(Number);
+  for (let tries=0; tries<300; tries++){
+    const ys = shuffle(allY).slice(0,6).sort((a,b)=>a-b);
+    const anchors = ys.map(y => pick(byY[y]));
+    const cands = EVENTS.filter(e => e.y>ys[0] && e.y<ys[5] && !ys.includes(e.y) && !used.has(e.t));
+    if (!cands.length) continue;
+    const e = pick(cands);
+    const slot = ys.findIndex((y,i) => i<5 && e.y>y && e.y<ys[i+1]);
+    return { kind:"per", keys:[e.t], event:e.t, ey:e.y, anchors, correct:slot,
+      answerText:`${e.t}(${e.y}) → ${SLOT[slot]} (${anchors[slot].y}~${anchors[slot+1].y}년 사이)` };
+  }
+  return makeYearToEvent(used);
+}
+
+const state = { tab:"quiz", unit:"ilje", tlUnit:"ilje", mode:"mix", count:10, qs:[], i:0, picked:null, sel:[], results:[] };
+
+function build(count, mode){
+  setUnit(state.unit);
+  const used = new Set(); const qs = [];
+  const gen = {ye:makeYearToEvent, ey:makeEventToYear, ord:makeOrder, per:makePeriod};
+  for (let k=0;k<count;k++){
+    let q;
+    if (gen[mode]) q = gen[mode](used);
+    else {
+      const r = Math.random();
+      q = r<.26 ? makeYearToEvent(used) : r<.52 ? makeEventToYear(used) : r<.64 ? makeNot(used) : r<.82 ? makeOrder(used) : makePeriod(used);
+    }
+    q.keys.forEach(t => used.add(t)); qs.push(q);
+  }
+  return qs;
+}
+
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function render(){
+  document.getElementById("tabQuiz").setAttribute("aria-pressed", state.tab==="quiz");
+  document.getElementById("tabTl").setAttribute("aria-pressed", state.tab==="tl");
+  if (state.tab==="tl") return renderTimeline();
+  if (!state.qs.length) return renderStart();
+  if (state.i >= state.qs.length) return renderResult();
+  renderQuestion();
+}
+
+function renderStart(){
+  const u = UNITS[state.unit];
+  const segBtn = (grp,val,label,cur) => `<button data-${grp}="${val}" aria-pressed="${cur===val}">${label}</button>`;
+  app.innerHTML = `<section class="card">
+    <div class="hero-years">${u.range[0]}<span>–</span>${u.range[1]}</div>
+    <p class="lead">${u.lead}</p>
+    <div class="field"><p>단원</p><div class="seg">
+      ${Object.keys(UNITS).map(k => segBtn("unit",k,UNITS[k].name,state.unit)).join("")}
+    </div></div>
+    <div class="field"><p>문제 유형</p><div class="seg">
+      ${segBtn("mode","mix","섞어서",state.mode)}${segBtn("mode","ye","연도 → 사건",state.mode)}${segBtn("mode","ey","사건 → 연도",state.mode)}${segBtn("mode","ord","순서 배열",state.mode)}${segBtn("mode","per","시기 찾기",state.mode)}
+    </div></div>
+    <div class="field"><p>문제 수</p><div class="seg">
+      ${[10,20,30].map(n=>segBtn("count",n,n+"문제",String(state.count))).join("")}
+    </div></div>
+    <button class="primary" id="start">시작하기</button>
+  </section>`;
+  app.querySelectorAll("[data-unit]").forEach(b => b.onclick = () => { state.unit=b.dataset.unit; render(); });
+  app.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { state.mode=b.dataset.mode; render(); });
+  app.querySelectorAll("[data-count]").forEach(b => b.onclick = () => { state.count=+b.dataset.count; render(); });
+  document.getElementById("start").onclick = () => start(build(state.count, state.mode));
+}
+
+function start(qs){ state.qs=qs; state.i=0; state.picked=null; state.sel=[]; state.results=[]; render(); window.scrollTo(0,0); }
+
+function finish(q, picked){
+  state.picked = picked;
+  let ok, mine;
+  if (q.kind==="ord"){ ok = picked.every((v,k)=>v===q.order[k]); mine = picked.map(i=>LET[i]).join(" → "); }
+  else if (q.kind==="per"){ ok = picked===q.correct; mine = SLOT[picked]; }
+  else { ok = picked===q.correct; const c=q.choices[picked]; mine = c.label + (c.y?` (${c.y}년)`:""); }
+  state.results[state.i] = { ok, mine };
+  render();
+}
+
+function bodyChoice(q, done){
+  const head = q.kind==="ey"
+    ? `<div class="qevent">${esc(q.event)}</div><p class="qtext">${q.prompt}</p>`
+    : `<div class="qyear">${q.year}년</div><p class="qtext">${q.year}년${q.prompt}</p>`;
+  const list = q.choices.map((c,k) => {
+    let cls = "";
+    if (done){ if (k===q.correct) cls="ok"; else if (k===state.picked) cls="no"; }
+    const yr = done && c.y ? `<span class="y">${c.y}년</span>` : "";
+    return `<li><button data-k="${k}" class="${cls}" ${done?"disabled":""}><span class="n">${NUM[k]}</span><span class="t">${esc(c.label)}</span>${yr}</button></li>`;
+  }).join("");
+  return `${head}<ol class="choices">${list}</ol>`;
+}
+
+function bodyOrder(q, done){
+  const sel = done ? state.picked : state.sel;
+  const list = q.items.map((e,k) => {
+    const pos = sel.indexOf(k);
+    let cls = pos>=0 && !done ? "sel" : "";
+    if (done) cls = sel[q.order.indexOf(k)]===k ? "ok" : "no";
+    const right = done ? `<span class="y">${e.y}년</span>` : (pos>=0 ? `<span class="pos">${pos+1}번째</span>` : "");
+    return `<li><button data-o="${k}" class="${cls}" ${done?"disabled":""}><span class="n">${LET[k]}</span><span class="t">${esc(e.t)}</span>${right}</button></li>`;
+  }).join("");
+  const seq = sel.length ? sel.map(i=>`<b>${LET[i]}</b>`).join(" → ") : "먼저 일어난 사건부터 차례로 누르세요";
+  const controls = done ? "" : `<div class="row"><button class="ghost" id="reset">다시 고르기</button><button class="primary" id="submit" ${sel.length<5?"disabled":""}>제출하기</button></div>`;
+  return `<p class="qtext">다음 사건을 일어난 순서대로 배열하세요.</p><p class="qsub">사건을 누르면 순서가 매겨지고, 다시 누르면 빠집니다.</p>
+    <ol class="choices">${list}</ol><p class="seqline">${done?"내 순서: ":""}${seq}</p>${controls}`;
+}
+
+function bodyPeriod(q, done){
+  let rows = "";
+  q.anchors.forEach((a,k) => {
+    rows += `<li class="anc">${done?`<span class="yy">${a.y}</span>`:""}${esc(a.t)}</li>`;
+    if (k<5){
+      let cls = "";
+      if (done){ if (k===q.correct) cls="ok"; else if (k===state.picked) cls="no"; }
+      const fill = done && k===q.correct ? `<span class="fill">${esc(q.event)} (${q.ey})</span>` : "";
+      rows += `<li class="slot"><button data-p="${k}" class="${cls}" ${done?"disabled":""}><span class="n">${SLOT[k]}</span>${fill}</button></li>`;
+    }
+  });
+  return `<div class="qevent">${esc(q.event)}</div><p class="qtext">위 사건이 들어갈 시기로 옳은 것은?</p><ol class="ptl">${rows}</ol>`;
+}
+
+function renderQuestion(){
+  const q = state.qs[state.i]; const done = state.picked !== null;
+  const bars = state.qs.map((_,k) => {
+    const r = state.results[k];
+    return `<i class="${r===undefined ? (k===state.i?"now":"") : (r.ok?"ok":"no")}"></i>`;
+  }).join("");
+  const body = q.kind==="ord" ? bodyOrder(q,done) : q.kind==="per" ? bodyPeriod(q,done) : bodyChoice(q,done);
+  let fb = "";
+  if (done){
+    const ok = state.results[state.i].ok;
+    const tag = ok ? "정답입니다" : q.kind==="ord" ? "오답입니다" : q.kind==="per" ? `오답입니다 · 정답 ${SLOT[q.correct]}` : `오답입니다 · 정답 ${NUM[q.correct]}`;
+    fb = `<p class="feedback ${ok?"ok":"no"}" role="status">${tag}<small>${esc(q.answerText)}</small></p>`;
+  }
+  app.innerHTML = `<section class="card">
+    <div class="progress">${bars}</div>
+    <div class="qmeta"><span>${state.i+1} / ${state.qs.length}</span><span>맞힌 문제 ${state.results.filter(r=>r&&r.ok).length}</span></div>
+    ${body}${fb}
+    ${done ? `<button class="primary" id="next">${state.i+1===state.qs.length?"결과 보기":"다음 문제"}</button>` : ""}
+  </section>`;
+  app.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { if (state.picked===null) finish(q, +b.dataset.k); });
+  app.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { if (state.picked===null) finish(q, +b.dataset.p); });
+  app.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
+    const k = +b.dataset.o; const p = state.sel.indexOf(k);
+    if (p>=0) state.sel.splice(p,1); else if (state.sel.length<5) state.sel.push(k);
+    render();
+  });
+  const rs = document.getElementById("reset"); if (rs) rs.onclick = () => { state.sel=[]; render(); };
+  const sb = document.getElementById("submit"); if (sb) sb.onclick = () => { if (state.sel.length===5) finish(q, [...state.sel]); };
+  const nx = document.getElementById("next");
+  if (nx){ nx.onclick = () => { state.i++; state.picked=null; state.sel=[]; render(); window.scrollTo(0,0); }; nx.focus(); }
+}
+
+function qHead(q){
+  if (q.kind==="ey") return `${esc(q.event)}${q.prompt}`;
+  if (q.kind==="ord") return `순서 배열: ${q.items.map((e,k)=>`${LET[k]} ${esc(e.t)}`).join(", ")}`;
+  if (q.kind==="per") return `시기 찾기: ${esc(q.event)} · ${q.anchors.map((a,k)=>esc(a.t)+(k<5?` –${SLOT[k]}–`:"")).join(" ")}`;
+  return `${q.year}년${q.prompt}`;
+}
+
+function renderResult(){
+  const total = state.qs.length; const right = state.results.filter(r=>r.ok).length;
+  const wrong = state.qs.map((q,k)=>({q,r:state.results[k]})).filter(x=>!x.r.ok);
+  const msg = right===total ? "전부 맞혔어요. 연표가 머릿속에 들어있네요." :
+    right/total >= .7 ? "잘했어요. 틀린 문제만 한 번 더 확인해 보세요." : "틀린 문제를 연표에서 다시 보고 한 번 더 풀어 보세요.";
+  const rev = wrong.map(({q,r}) =>
+    `<li><div class="q">${qHead(q)}</div><div class="a">${esc(q.answerText)}</div><div class="mine">내 답: ${esc(r.mine)}</div></li>`).join("");
+  app.innerHTML = `<section class="card">
+    <div class="score">${right}<span> / ${total}</span></div>
+    <p class="lead">${msg}</p>
+    ${wrong.length ? `<button class="primary" id="retryWrong">틀린 문제 다시 풀기</button>` : ""}
+    <button class="${wrong.length?"ghost":"primary"}" id="again">새 문제로 풀기</button>
+    <button class="ghost" id="home">설정으로 돌아가기</button>
+    ${wrong.length ? `<div class="review"><h3>틀린 문제 ${wrong.length}개</h3><ol>${rev}</ol></div>` : ""}
+  </section>`;
+  const rw = document.getElementById("retryWrong");
+  if (rw) rw.onclick = () => start(shuffle(wrong.map(x => x.q)));
+  document.getElementById("again").onclick = () => start(build(state.count, state.mode));
+  document.getElementById("home").onclick = () => { state.qs=[]; render(); };
+}
+
+function renderTimeline(){
+  const u = UNITS[state.tlUnit];
+  const ys = Object.keys(u.raw).map(Number).sort((a,b)=>a-b);
+  const tabs = Object.keys(UNITS).map(k => `<button data-tl="${k}" aria-pressed="${k===state.tlUnit}">${UNITS[k].name}</button>`).join("");
+  app.innerHTML = `<section class="card">
+    <div class="field"><div class="seg">${tabs}</div></div>
+    <ul class="tl">${ys.map(y =>
+    `<li><span class="yr">${y}</span><ul class="ev">${u.raw[y].map(t=>`<li>${esc(t)}</li>`).join("")}</ul></li>`).join("")}</ul>
+    <p class="note">${u.note}</p></section>`;
+  app.querySelectorAll("[data-tl]").forEach(b => b.onclick = () => { state.tlUnit=b.dataset.tl; render(); });
+}
+
+document.getElementById("tabQuiz").onclick = () => { state.tab="quiz"; render(); };
+document.getElementById("tabTl").onclick = () => { state.tab="tl"; render(); };
+render();
+</script>
+</body>
+</html>
